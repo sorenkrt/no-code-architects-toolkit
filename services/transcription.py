@@ -17,11 +17,11 @@
 
 
 import os
-import whisper
 import srt
 from datetime import timedelta
 from whisper.utils import WriteSRT, WriteVTT
 from services.file_management import download_file
+from services.whisper_model import transcribe as whisper_transcribe
 import logging
 import uuid
 
@@ -39,20 +39,13 @@ def process_transcription(media_url, output_type, max_chars=56, language=None,):
     logger.info(f"Downloaded media to local file: {input_filename}")
 
     try:
-        model_size = os.environ.get('WHISPER_MODEL_SIZE', 'base')
-        model = whisper.load_model(model_size)
-        logger.info(f"Loaded Whisper model: {model_size}")
-
-        # result = model.transcribe(input_filename)
-        # logger.info("Transcription completed")
-
         if output_type == 'transcript':
-            result = model.transcribe(input_filename, language=language)
+            result = whisper_transcribe(input_filename, language=language)
             output = result['text']
             logger.info("Generated transcript output")
         elif output_type in ['srt', 'vtt']:
 
-            result = model.transcribe(input_filename)
+            result = whisper_transcribe(input_filename)
             srt_subtitles = []
             for i, segment in enumerate(result['segments'], start=1):
                 start = timedelta(seconds=segment['start'])
@@ -71,7 +64,7 @@ def process_transcription(media_url, output_type, max_chars=56, language=None,):
             logger.info(f"Generated {output_type.upper()} output: {output}")
 
         elif output_type == 'ass':
-            result = model.transcribe(
+            result = whisper_transcribe(
                 input_filename,
                 word_timestamps=True,
                 task='transcribe',

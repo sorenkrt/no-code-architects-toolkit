@@ -28,6 +28,12 @@ import json
 import requests
 import time
 
+# Recycle the worker after N requests (0 = disabled). WARNING: async jobs (webhook_url)
+# run on an in-memory queue thread inside the worker; a recycle kills the running job and
+# drops queued ones. Only enable if all heavy jobs are sent synchronously.
+max_requests = int(os.environ.get("GUNICORN_MAX_REQUESTS", 0))
+max_requests_jitter = int(os.environ.get("GUNICORN_MAX_REQUESTS_JITTER", 0))
+
 def cloud_run_job_task():
     """Execute a single job request and shut down."""
     path = os.environ.get("GCP_JOB_PATH")

@@ -17,11 +17,11 @@
 
 
 import os
-import whisper
 import srt
 from datetime import timedelta
 from whisper.utils import WriteSRT, WriteVTT
 from services.file_management import download_file, remove_files
+from services.whisper_model import transcribe as whisper_transcribe
 import logging
 from config import LOCAL_STORAGE_PATH
 
@@ -36,11 +36,6 @@ def process_transcribe_media(media_url, task, include_text, include_srt, include
     logger.info(f"Downloaded media to local file: {input_filename}")
 
     try:
-        # Load model size from environment variable, default to base
-        model_size = os.environ.get('WHISPER_MODEL_SIZE', 'base')
-        model = whisper.load_model(model_size)
-        logger.info(f"Loaded Whisper {model_size} model")
-
         # Configure transcription/translation options
         options = {
             "task": task,
@@ -52,7 +47,7 @@ def process_transcribe_media(media_url, task, include_text, include_srt, include
         if language:
             options["language"] = language
 
-        result = model.transcribe(input_filename, **options)
+        result = whisper_transcribe(input_filename, **options)
         
         # For translation task, the result['text'] will be in English
         text = None

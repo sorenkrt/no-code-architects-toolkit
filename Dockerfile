@@ -204,6 +204,8 @@ EXPOSE 8080
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
+# Limit glibc malloc arenas: prevents per-thread heap fragmentation growth in long-lived workers
+ENV MALLOC_ARENA_MAX=2
 
 RUN echo '#!/bin/bash\n\
 gunicorn --bind 0.0.0.0:8080 \
